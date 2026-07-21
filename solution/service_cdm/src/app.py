@@ -1,27 +1,29 @@
 import logging
-
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask
 
 from app_config import AppConfig
 from cdm_loader.cdm_message_processor_job import CdmMessageProcessor
-
+from cdm_loader.repository.cdm_repository import CdmRepository
 
 app = Flask(__name__)
-
 config = AppConfig()
-
 
 @app.get('/health')
 def hello_world():
     return 'healthy'
 
-
 if __name__ == '__main__':
-    app.logger.setLevel(logging.DEBUG)
+    app.logger.setLevel(logging.INFO)
+
+    consumer = config.kafka_consumer()
+    pg_db = config.pg_warehouse_db()
+    repo = CdmRepository(pg_db)
 
     proc = CdmMessageProcessor(
-        app.logger
+        consumer=consumer,
+        repository=repo,
+        logger=app.logger
     )
 
     scheduler = BackgroundScheduler()

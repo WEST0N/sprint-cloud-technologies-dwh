@@ -1,0 +1,32 @@
+replicaCount: 1
+
+image:
+  # Твой новый образ, который ты только что запушил
+  repository: cr.yandex/crpbsh2oefs7qgos6agj/dds-service
+  pullPolicy: IfNotPresent
+  tag: v1.0.3
+
+containerPort: 5000
+
+config:
+  KAFKA_HOST: rc1a-b85h5mrck1i98ftc.mdb.yandexcloud.net
+  KAFKA_PORT: "9091"
+  KAFKA_CONSUMER_USERNAME: producer_consumer
+  KAFKA_CONSUMER_PASSWORD: "22362236"
+  KAFKA_CONSUMER_GROUP: group-final-clean-dds-v2
+  KAFKA_SOURCE_TOPIC: stg-service-orders
+  KAFKA_DESTINATION_TOPIC: dds_service_orders
+
+  PG_WAREHOUSE_HOST: rc1b-do3bop2ikj8h6mki.mdb.yandexcloud.net
+  PG_WAREHOUSE_PORT: "6432"
+  PG_WAREHOUSE_DBNAME: sprint9dwh
+  PG_WAREHOUSE_USER: bd_user
+  PG_WAREHOUSE_PASSWORD: "22362236"
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi

@@ -1,12 +1,9 @@
 import json
 from typing import Dict, Optional
-
 from confluent_kafka import Consumer, Producer
-
 
 def error_callback(err):
     print('Something went wrong: {}'.format(err))
-
 
 class KafkaProducer:
     def __init__(self, host: str, port: int, user: str, password: str, topic: str, cert_path: str) -> None:
@@ -19,7 +16,6 @@ class KafkaProducer:
             'sasl.password': password,
             'error_cb': error_callback,
         }
-
         self.topic = topic
         self.p = Producer(params)
 
@@ -27,17 +23,8 @@ class KafkaProducer:
         self.p.produce(self.topic, json.dumps(payload))
         self.p.flush(10)
 
-
 class KafkaConsumer:
-    def __init__(self,
-                 host: str,
-                 port: int,
-                 user: str,
-                 password: str,
-                 topic: str,
-                 group: str,
-                 cert_path: str
-                 ) -> None:
+    def __init__(self, host: str, port: int, user: str, password: str, topic: str, group: str, cert_path: str) -> None:
         params = {
             'bootstrap.servers': f'{host}:{port}',
             'security.protocol': 'SASL_SSL',
@@ -45,14 +32,12 @@ class KafkaConsumer:
             'sasl.mechanism': 'SCRAM-SHA-512',
             'sasl.username': user,
             'sasl.password': password,
-            'group.id': group,  # '',
+            'group.id': group,
             'auto.offset.reset': 'earliest',
             'enable.auto.commit': False,
             'error_cb': error_callback,
-            'debug': 'all',
-            'client.id': 'someclientkey'
+            'client.id': 'cdm-client-id'
         }
-
         self.topic = topic
         self.c = Consumer(params)
         self.c.subscribe([topic])
@@ -65,3 +50,6 @@ class KafkaConsumer:
             raise Exception(msg.error())
         val = msg.value().decode()
         return json.loads(val)
+
+    def commit(self):
+        self.c.commit(asynchronous=False)
